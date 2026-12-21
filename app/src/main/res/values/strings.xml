@@ -1,3 +1,6 @@
 <resources>
     <string name="app_name">Cuponazo Trainer</string>
+    <string name="home_study">Study</string>
+    <string name="home_play">Play</string>
+    <string name="play_placeholder">Aquí irá el juego</string>
 </resources>
