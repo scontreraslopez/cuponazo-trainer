@@ -10,9 +10,11 @@ import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.ui.NavDisplay
 import net.iessochoa.sergiocontreras.cuponazotrainer.navigation.Home
 import net.iessochoa.sergiocontreras.cuponazotrainer.navigation.Play
+import net.iessochoa.sergiocontreras.cuponazotrainer.navigation.Stats
 import net.iessochoa.sergiocontreras.cuponazotrainer.navigation.Study
 import net.iessochoa.sergiocontreras.cuponazotrainer.ui.screens.HomeScreen
 import net.iessochoa.sergiocontreras.cuponazotrainer.ui.screens.PlayScreen
+import net.iessochoa.sergiocontreras.cuponazotrainer.ui.screens.StatsScreen
 import net.iessochoa.sergiocontreras.cuponazotrainer.ui.screens.StudyScreenLazyGrid
 import net.iessochoa.sergiocontreras.cuponazotrainer.ui.theme.CuponazoTrainerTheme
 
@@ -38,11 +40,13 @@ fun CuponazoTrainerApp() {
                     entry<Home> {
                         HomeScreen(
                             onStudyClick = { backStack.add(Study) },
-                            onPlayClick = { backStack.add(Play) }
+                            onPlayClick = { backStack.add(Play) },
+                            onStatsClick = { backStack.add(Stats) }
                         )
                     }
                     entry<Study> { StudyScreenLazyGrid() }
                     entry<Play> { PlayScreen() }
+                    entry<Stats> { StatsScreen() }
                 }
             )
         }

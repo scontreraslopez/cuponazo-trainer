@@ -31,6 +31,7 @@ import androidx.compose.ui.unit.dp
 import net.iessochoa.sergiocontreras.cuponazotrainer.R
 import net.iessochoa.sergiocontreras.cuponazotrainer.data.NumerosInMemoryRepository
 import net.iessochoa.sergiocontreras.cuponazotrainer.model.Pregunta
+import net.iessochoa.sergiocontreras.cuponazotrainer.ui.components.NumeroCupon
 import net.iessochoa.sergiocontreras.cuponazotrainer.ui.components.imagen
 import net.iessochoa.sergiocontreras.cuponazotrainer.ui.theme.CuponazoTrainerTheme
 import kotlin.random.Random
@@ -38,8 +39,8 @@ import kotlin.random.Random
 private val Verde = Color(0xFF2E7D32)
 
 /**
- * Test: se muestra una terminación al azar (imagen y número) y hay que
- * elegir su nombre entre 4 opciones.
+ * Test: se muestra una terminación al azar como número de cupón (000XX) y hay
+ * que elegir su nombre entre 4 opciones. La imagen del mote se revela al responder.
  *
  * El estado se guarda con [rememberSaveable] (semilla de la pregunta, opción
  * elegida y puntuación), así que sobrevive a rotaciones.
@@ -101,17 +102,10 @@ private fun PlayContent(
             style = MaterialTheme.typography.titleMedium
         )
 
-        Image(
-            painter = painterResource(pregunta.correcta.imagen),
-            contentDescription = null, // describirla revelaría el nombre
-            contentScale = ContentScale.Fit,
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(200.dp)
-        )
+        NumeroCupon(codigo = pregunta.correcta.codigo)
 
         Text(
-            text = stringResource(R.string.play_question, pregunta.correcta.codigo),
+            text = stringResource(R.string.play_question),
             style = MaterialTheme.typography.titleLarge,
             textAlign = TextAlign.Center
         )
@@ -146,6 +140,19 @@ private fun PlayContent(
         }
 
         if (elegida != null) {
+            // El mote solo se revela al responder (acierto o fallo).
+            Image(
+                painter = painterResource(pregunta.correcta.imagen),
+                contentDescription = stringResource(
+                    R.string.play_mote_description,
+                    pregunta.correcta.codigo,
+                    pregunta.correcta.nombre
+                ),
+                contentScale = ContentScale.Fit,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(200.dp)
+            )
             Button(
                 onClick = onSiguiente,
                 modifier = Modifier

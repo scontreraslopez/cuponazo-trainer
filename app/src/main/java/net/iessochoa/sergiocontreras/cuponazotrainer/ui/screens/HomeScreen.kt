@@ -18,13 +18,14 @@ import net.iessochoa.sergiocontreras.cuponazotrainer.R
 import net.iessochoa.sergiocontreras.cuponazotrainer.ui.theme.CuponazoTrainerTheme
 
 /**
- * Menú principal: dos botones, Study y Play.
+ * Menú principal: tres botones, Study, Play y Stats.
  * No conoce la navegación; recibe los callbacks desde fuera.
  */
 @Composable
 fun HomeScreen(
     onStudyClick: () -> Unit,
     onPlayClick: () -> Unit,
+    onStatsClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     Column(
@@ -50,6 +51,12 @@ fun HomeScreen(
         ) {
             Text(stringResource(R.string.home_play))
         }
+        Button(
+            onClick = onStatsClick,
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Text(stringResource(R.string.home_stats))
+        }
     }
 }
 
@@ -57,6 +64,6 @@ fun HomeScreen(
 @Composable
 private fun HomeScreenPreview() {
     CuponazoTrainerTheme {
-        HomeScreen(onStudyClick = {}, onPlayClick = {})
+        HomeScreen(onStudyClick = {}, onPlayClick = {}, onStatsClick = {})
     }
 }

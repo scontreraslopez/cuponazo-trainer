@@ -14,3 +14,7 @@ data object Study : NavKey
 /** Pantalla de juego. */
 @Serializable
 data object Play : NavKey
+
+/** Estadísticas de las partidas jugadas. */
+@Serializable
+data object Stats : NavKey

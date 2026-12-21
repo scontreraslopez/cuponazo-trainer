@@ -2,7 +2,13 @@
     <string name="app_name">Cuponazo Trainer</string>
     <string name="home_study">Study</string>
     <string name="home_play">Play</string>
-    <string name="play_question">¿Cómo se llama el %1$s?</string>
+    <string name="play_question">¿Cómo se llama esta terminación?</string>
+    <string name="play_mote_description">Mote de la terminación %1$s: %2$s</string>
     <string name="play_score">Aciertos: %1$d / %2$d</string>
     <string name="play_next">Siguiente</string>
+    <string name="home_stats">Estadísticas</string>
+    <string name="stats_fecha">Fecha</string>
+    <string name="stats_aciertos">Aciertos</string>
+    <string name="stats_fallos">Fallos</string>
+    <string name="stats_porcentaje">%</string>
 </resources>
