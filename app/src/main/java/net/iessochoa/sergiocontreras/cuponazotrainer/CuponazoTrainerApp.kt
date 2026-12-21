@@ -11,11 +11,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.navigation3.runtime.entryProvider
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
 import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import net.iessochoa.sergiocontreras.cuponazotrainer.data.NumerosInMemoryRepository
+import net.iessochoa.sergiocontreras.cuponazotrainer.data.NumerosRepository
 import net.iessochoa.sergiocontreras.cuponazotrainer.navigation.Home
 import net.iessochoa.sergiocontreras.cuponazotrainer.navigation.Play
 import net.iessochoa.sergiocontreras.cuponazotrainer.navigation.Stats
@@ -23,6 +25,7 @@ import net.iessochoa.sergiocontreras.cuponazotrainer.navigation.Study
 import net.iessochoa.sergiocontreras.cuponazotrainer.ui.components.BackButton
 import net.iessochoa.sergiocontreras.cuponazotrainer.ui.screens.homescreen.HomeScreen
 import net.iessochoa.sergiocontreras.cuponazotrainer.ui.screens.playscreen.PlayScreen
+import net.iessochoa.sergiocontreras.cuponazotrainer.ui.screens.playscreen.PlayScreenViewModel
 import net.iessochoa.sergiocontreras.cuponazotrainer.ui.screens.statscreen.StatsScreen
 import net.iessochoa.sergiocontreras.cuponazotrainer.ui.screens.studyscreen.StudyScreenLazyGrid
 import net.iessochoa.sergiocontreras.cuponazotrainer.ui.theme.CuponazoTrainerTheme
@@ -38,7 +41,9 @@ import net.iessochoa.sergiocontreras.cuponazotrainer.ui.theme.CuponazoTrainerThe
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun CuponazoTrainerApp() {
-    val allTerminaciones = NumerosInMemoryRepository.TERMINACIONES
+    // Raíz de composición: aquí se eligen las implementaciones concretas.
+    val numerosRepository: NumerosRepository = NumerosInMemoryRepository
+    val allTerminaciones = numerosRepository.TERMINACIONES
     CuponazoTrainerTheme {
         val backStack = rememberNavBackStack(Home)
 
@@ -79,7 +84,13 @@ fun CuponazoTrainerApp() {
                     entry<Study> {
                         StudyScreenLazyGrid(allTerminaciones = allTerminaciones)
                     }
-                    entry<Play> { PlayScreen() }
+                    entry<Play> {
+                        PlayScreen(
+                            viewModel = viewModel(
+                                factory = PlayScreenViewModel.factory(numerosRepository)
+                            )
+                        )
+                    }
                     entry<Stats> { StatsScreen() }
                 }
             )

@@ -25,7 +25,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
 import net.iessochoa.sergiocontreras.cuponazotrainer.R
 import net.iessochoa.sergiocontreras.cuponazotrainer.data.NumerosInMemoryRepository
 import net.iessochoa.sergiocontreras.cuponazotrainer.ui.components.NumeroCupon
@@ -45,7 +44,7 @@ private val Verde = Color(0xFF2E7D32)
 @Composable
 fun PlayScreen(
     modifier: Modifier = Modifier,
-    viewModel: PlayScreenViewModel = viewModel()
+    viewModel: PlayScreenViewModel
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 

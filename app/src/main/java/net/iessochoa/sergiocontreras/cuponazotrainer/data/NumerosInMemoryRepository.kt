@@ -4,7 +4,7 @@ import net.iessochoa.sergiocontreras.cuponazotrainer.model.Pregunta
 import net.iessochoa.sergiocontreras.cuponazotrainer.model.Terminacion
 import kotlin.random.Random
 
-object NumerosInMemoryRepository {
+object NumerosInMemoryRepository : NumerosRepository {
 
     private val NOMBRES = listOf(
         "la muerte", "el galán", "el sol", "el niño", "la cama", "el pincho", "el corazón", "la luna", "la dama", "el arpa",
@@ -19,7 +19,7 @@ object NumerosInMemoryRepository {
         "el abuelo", "el borracho", "el palomo", "la revolución", "la rata", "el pavo", "paseo de la Explanada", "la gallina", "el borrego", "la agonía",
     )
 
-    val TERMINACIONES: List<Terminacion> =
+    override val TERMINACIONES: List<Terminacion> =
         NOMBRES.mapIndexed { i, nombre -> Terminacion(i, nombre) }
 
     fun getRandomTerminacion(): Terminacion =
@@ -29,7 +29,7 @@ object NumerosInMemoryRepository {
      * Elige una terminación al azar y [numOpciones]-1 distractores distintos,
      * todo mezclado. Con el mismo [random] (misma semilla) sale la misma pregunta.
      */
-    fun generarPregunta(numOpciones: Int = 4, random: Random = Random.Default): Pregunta {
+    override fun generarPregunta(numOpciones: Int, random: Random): Pregunta {
         val correcta = TERMINACIONES.random(random)
         val distractores = (TERMINACIONES - correcta).shuffled(random).take(numOpciones - 1)
         return Pregunta(correcta, (distractores + correcta).shuffled(random))
