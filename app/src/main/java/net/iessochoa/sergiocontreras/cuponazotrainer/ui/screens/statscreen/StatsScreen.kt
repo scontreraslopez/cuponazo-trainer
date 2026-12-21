@@ -14,16 +14,15 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import net.iessochoa.sergiocontreras.cuponazotrainer.R
-import net.iessochoa.sergiocontreras.cuponazotrainer.data.PartidasDummyRepository
-import net.iessochoa.sergiocontreras.cuponazotrainer.data.PartidasRepository
 import net.iessochoa.sergiocontreras.cuponazotrainer.model.Partida
 import net.iessochoa.sergiocontreras.cuponazotrainer.ui.theme.CuponazoTrainerTheme
 import java.time.Instant
@@ -47,10 +46,18 @@ private fun formatearFecha(millis: Long): String =
 @Composable
 fun StatsScreen(
     modifier: Modifier = Modifier,
-    repository: PartidasRepository = PartidasDummyRepository
+    viewModel: StatsScreenViewModel
 ) {
-    val partidas = remember(repository) { repository.getPartidas() }
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
+    StatsContent(uiState = uiState, modifier = modifier)
+}
+
+@Composable
+private fun StatsContent(
+    uiState: StatsScreenUiState,
+    modifier: Modifier = Modifier
+) {
     LazyColumn(
         modifier = modifier.fillMaxSize(),
         contentPadding = PaddingValues(16.dp)
@@ -67,7 +74,7 @@ fun StatsScreen(
             HorizontalDivider()
         }
 
-        items(partidas, key = { it.id }) { partida ->
+        items(uiState.partidas, key = { it.id }) { partida ->
             FilaPartida(partida)
             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
         }
@@ -120,8 +127,15 @@ private fun RowScope.Celda(texto: String, peso: Float) {
 
 @Preview(showBackground = true)
 @Composable
-private fun StatsScreenPreview() {
+private fun StatsContentPreview() {
     CuponazoTrainerTheme {
-        StatsScreen()
+        StatsContent(
+            uiState = StatsScreenUiState(
+                partidas = listOf(
+                    Partida(2, 1_766_000_000_000, aciertos = 9, fallos = 1),
+                    Partida(1, 1_765_000_000_000, aciertos = 4, fallos = 6),
+                )
+            )
+        )
     }
 }

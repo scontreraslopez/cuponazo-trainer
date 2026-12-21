@@ -1,5 +1,7 @@
 package net.iessochoa.sergiocontreras.cuponazotrainer.data
 
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flowOf
 import net.iessochoa.sergiocontreras.cuponazotrainer.model.Partida
 import java.time.LocalDateTime
 import java.time.ZoneId
@@ -24,5 +26,5 @@ object PartidasDummyRepository : PartidasRepository {
         Partida(1, millis(2026, 12, 1, 17, 45), aciertos = 2, fallos = 8),
     )
 
-    override fun getPartidas(): List<Partida> = PARTIDAS
+    override fun getPartidas(): Flow<List<Partida>> = flowOf(PARTIDAS)
 }

@@ -18,6 +18,8 @@ import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import net.iessochoa.sergiocontreras.cuponazotrainer.data.NumerosInMemoryRepository
 import net.iessochoa.sergiocontreras.cuponazotrainer.data.NumerosRepository
+import net.iessochoa.sergiocontreras.cuponazotrainer.data.PartidasDummyRepository
+import net.iessochoa.sergiocontreras.cuponazotrainer.data.PartidasRepository
 import net.iessochoa.sergiocontreras.cuponazotrainer.navigation.Home
 import net.iessochoa.sergiocontreras.cuponazotrainer.navigation.Play
 import net.iessochoa.sergiocontreras.cuponazotrainer.navigation.Stats
@@ -27,6 +29,7 @@ import net.iessochoa.sergiocontreras.cuponazotrainer.ui.screens.homescreen.HomeS
 import net.iessochoa.sergiocontreras.cuponazotrainer.ui.screens.playscreen.PlayScreen
 import net.iessochoa.sergiocontreras.cuponazotrainer.ui.screens.playscreen.PlayScreenViewModel
 import net.iessochoa.sergiocontreras.cuponazotrainer.ui.screens.statscreen.StatsScreen
+import net.iessochoa.sergiocontreras.cuponazotrainer.ui.screens.statscreen.StatsScreenViewModel
 import net.iessochoa.sergiocontreras.cuponazotrainer.ui.screens.studyscreen.StudyScreenLazyGrid
 import net.iessochoa.sergiocontreras.cuponazotrainer.ui.theme.CuponazoTrainerTheme
 
@@ -43,6 +46,7 @@ import net.iessochoa.sergiocontreras.cuponazotrainer.ui.theme.CuponazoTrainerThe
 fun CuponazoTrainerApp() {
     // Raíz de composición: aquí se eligen las implementaciones concretas.
     val numerosRepository: NumerosRepository = NumerosInMemoryRepository
+    val partidasRepository: PartidasRepository = PartidasDummyRepository
     val allTerminaciones = numerosRepository.TERMINACIONES
     CuponazoTrainerTheme {
         val backStack = rememberNavBackStack(Home)
@@ -91,7 +95,13 @@ fun CuponazoTrainerApp() {
                             )
                         )
                     }
-                    entry<Stats> { StatsScreen() }
+                    entry<Stats> {
+                        StatsScreen(
+                            viewModel = viewModel(
+                                factory = StatsScreenViewModel.factory(partidasRepository)
+                            )
+                        )
+                    }
                 }
             )
         }
