@@ -1,4 +1,4 @@
-package net.iessochoa.sergiocontreras.cuponazotrainer.ui.screens
+package net.iessochoa.sergiocontreras.cuponazotrainer.ui.screens.statscreen
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues

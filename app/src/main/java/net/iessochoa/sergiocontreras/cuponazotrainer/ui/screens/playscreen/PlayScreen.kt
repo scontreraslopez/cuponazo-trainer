@@ -1,4 +1,4 @@
-package net.iessochoa.sergiocontreras.cuponazotrainer.ui.screens
+package net.iessochoa.sergiocontreras.cuponazotrainer.ui.screens.playscreen
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
@@ -15,10 +15,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -28,9 +24,10 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
 import net.iessochoa.sergiocontreras.cuponazotrainer.R
 import net.iessochoa.sergiocontreras.cuponazotrainer.data.NumerosInMemoryRepository
-import net.iessochoa.sergiocontreras.cuponazotrainer.model.Pregunta
 import net.iessochoa.sergiocontreras.cuponazotrainer.ui.components.NumeroCupon
 import net.iessochoa.sergiocontreras.cuponazotrainer.ui.components.imagen
 import net.iessochoa.sergiocontreras.cuponazotrainer.ui.theme.CuponazoTrainerTheme
@@ -42,53 +39,34 @@ private val Verde = Color(0xFF2E7D32)
  * Test: se muestra una terminación al azar como número de cupón (000XX) y hay
  * que elegir su nombre entre 4 opciones. La imagen del mote se revela al responder.
  *
- * El estado se guarda con [rememberSaveable] (semilla de la pregunta, opción
- * elegida y puntuación), así que sobrevive a rotaciones.
+ * El estado vive en [PlayScreenViewModel]; esta función solo lo observa y le
+ * reenvía los eventos.
  */
 @Composable
 fun PlayScreen(
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    viewModel: PlayScreenViewModel = viewModel()
 ) {
-    // La pregunta se deriva de la semilla: guardar un Long basta para recuperarla.
-    var semilla by rememberSaveable { mutableStateOf(Random.nextLong()) }
-    var elegida by rememberSaveable { mutableStateOf<Int?>(null) } // numero de la terminación pulsada
-    var aciertos by rememberSaveable { mutableStateOf(0) }
-    var respondidas by rememberSaveable { mutableStateOf(0) }
-
-    val pregunta = remember(semilla) {
-        NumerosInMemoryRepository.generarPregunta(random = Random(semilla))
-    }
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
     PlayContent(
-        pregunta = pregunta,
-        elegida = elegida,
-        aciertos = aciertos,
-        respondidas = respondidas,
-        onOpcionClick = { numero ->
-            if (elegida == null) {
-                elegida = numero
-                respondidas++
-                if (numero == pregunta.correcta.numero) aciertos++
-            }
-        },
-        onSiguiente = {
-            semilla = Random.nextLong()
-            elegida = null
-        },
+        uiState = uiState,
+        onOpcionClick = viewModel::onOpcionClick,
+        onSiguiente = viewModel::onSiguiente,
         modifier = modifier
     )
 }
 
 @Composable
 private fun PlayContent(
-    pregunta: Pregunta,
-    elegida: Int?,
-    aciertos: Int,
-    respondidas: Int,
+    uiState: PlayScreenUiState,
     onOpcionClick: (Int) -> Unit,
     onSiguiente: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val pregunta = uiState.pregunta
+    val elegida = uiState.elegida
+
     Column(
         modifier = modifier
             .fillMaxSize()
@@ -98,7 +76,7 @@ private fun PlayContent(
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Text(
-            text = stringResource(R.string.play_score, aciertos, respondidas),
+            text = stringResource(R.string.play_score, uiState.aciertos, uiState.respondidas),
             style = MaterialTheme.typography.titleMedium
         )
 
@@ -115,7 +93,7 @@ private fun PlayContent(
             val esElegida = opcion.numero == elegida
             // Tras responder: la correcta en verde y, si fallaste, la elegida en rojo.
             val colores = when {
-                elegida == null -> ButtonDefaults.buttonColors()
+                !uiState.respondida -> ButtonDefaults.buttonColors()
                 esCorrecta -> ButtonDefaults.buttonColors(
                     disabledContainerColor = Verde,
                     disabledContentColor = Color.White
@@ -128,7 +106,7 @@ private fun PlayContent(
             }
             Button(
                 onClick = { onOpcionClick(opcion.numero) },
-                enabled = elegida == null,
+                enabled = !uiState.respondida,
                 colors = colores,
                 modifier = Modifier.fillMaxWidth()
             ) {
@@ -139,7 +117,7 @@ private fun PlayContent(
             }
         }
 
-        if (elegida != null) {
+        if (uiState.respondida) {
             // El mote solo se revela al responder (acierto o fallo).
             Image(
                 painter = painterResource(pregunta.correcta.imagen),
@@ -167,9 +145,15 @@ private fun PlayContent(
 
 @Preview(showBackground = true)
 @Composable
-private fun PlayScreenPreview() {
+private fun PlayContentPreview() {
     CuponazoTrainerTheme {
-        PlayScreen()
+        PlayContent(
+            uiState = PlayScreenUiState(
+                pregunta = NumerosInMemoryRepository.generarPregunta(random = Random(1))
+            ),
+            onOpcionClick = {},
+            onSiguiente = {}
+        )
     }
 }
 
@@ -179,10 +163,12 @@ private fun PlayContentRespondidaPreview() {
     CuponazoTrainerTheme {
         val pregunta = NumerosInMemoryRepository.generarPregunta(random = Random(1))
         PlayContent(
-            pregunta = pregunta,
-            elegida = pregunta.opciones.first { it != pregunta.correcta }.numero,
-            aciertos = 3,
-            respondidas = 5,
+            uiState = PlayScreenUiState(
+                pregunta = pregunta,
+                elegida = pregunta.opciones.first { it != pregunta.correcta }.numero,
+                aciertos = 3,
+                respondidas = 5
+            ),
             onOpcionClick = {},
             onSiguiente = {}
         )

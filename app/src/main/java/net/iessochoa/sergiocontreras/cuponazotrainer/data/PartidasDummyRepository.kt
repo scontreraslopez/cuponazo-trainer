@@ -7,8 +7,8 @@ import java.time.ZoneId
 /** Datos de prueba fijos hasta que se implemente Room. Más reciente primero. */
 object PartidasDummyRepository : PartidasRepository {
 
-    private fun millis(año: Int, mes: Int, dia: Int, hora: Int, minuto: Int): Long =
-        LocalDateTime.of(año, mes, dia, hora, minuto)
+    private fun millis(anno: Int, mes: Int, dia: Int, hora: Int, minuto: Int): Long =
+        LocalDateTime.of(anno, mes, dia, hora, minuto)
             .atZone(ZoneId.systemDefault())
             .toInstant()
             .toEpochMilli()

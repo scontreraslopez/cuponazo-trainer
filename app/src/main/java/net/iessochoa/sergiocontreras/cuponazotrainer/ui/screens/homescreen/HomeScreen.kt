@@ -1,4 +1,4 @@
-package net.iessochoa.sergiocontreras.cuponazotrainer.ui.screens
+package net.iessochoa.sergiocontreras.cuponazotrainer.ui.screens.homescreen
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column

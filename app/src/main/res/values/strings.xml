@@ -11,4 +11,8 @@
     <string name="stats_aciertos">Aciertos</string>
     <string name="stats_fallos">Fallos</string>
     <string name="stats_porcentaje">%</string>
+    <string name="study_title">Estudiar</string>
+    <string name="play_title">Jugar</string>
+    <string name="stats_title">Estadísticas</string>
+    <string name="nav_back">Volver</string>
 </resources>
