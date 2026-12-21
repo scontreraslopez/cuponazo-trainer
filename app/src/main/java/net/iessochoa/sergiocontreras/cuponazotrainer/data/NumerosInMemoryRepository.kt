@@ -1,6 +1,8 @@
 package net.iessochoa.sergiocontreras.cuponazotrainer.data
 
+import net.iessochoa.sergiocontreras.cuponazotrainer.model.Pregunta
 import net.iessochoa.sergiocontreras.cuponazotrainer.model.Terminacion
+import kotlin.random.Random
 
 object NumerosInMemoryRepository {
 
@@ -22,5 +24,15 @@ object NumerosInMemoryRepository {
 
     fun getRandomTerminacion(): Terminacion =
         TERMINACIONES.random()
+
+    /**
+     * Elige una terminación al azar y [numOpciones]-1 distractores distintos,
+     * todo mezclado. Con el mismo [random] (misma semilla) sale la misma pregunta.
+     */
+    fun generarPregunta(numOpciones: Int = 4, random: Random = Random.Default): Pregunta {
+        val correcta = TERMINACIONES.random(random)
+        val distractores = (TERMINACIONES - correcta).shuffled(random).take(numOpciones - 1)
+        return Pregunta(correcta, (distractores + correcta).shuffled(random))
+    }
 
 }

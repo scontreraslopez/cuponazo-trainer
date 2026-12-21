@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.items
@@ -33,28 +34,6 @@ import net.iessochoa.sergiocontreras.cuponazotrainer.ui.theme.CuponazoTrainerThe
  */
 
 @Composable
-fun StudyScreenLazySingleItem(
-    modifier: Modifier = Modifier
-) {
-    val repository = NumerosInMemoryRepository
-    val allTerminaciones = repository.TERMINACIONES
-
-    val singleTerminacion = allTerminaciones.random()
-
-    LazyColumn(modifier = modifier){
-        item {
-            TerminacionCard(
-                codigo = singleTerminacion.codigo,
-                nombre = singleTerminacion.nombre,
-                cardImage = singleTerminacion.imagen
-            )
-
-        }
-    }
-}
-
-
-@Composable
 fun StudyScreenLazyGrid(
     modifier: Modifier = Modifier
 ) {
@@ -64,7 +43,7 @@ fun StudyScreenLazyGrid(
     // Agrupa por decena: 0 -> 0-9, 1 -> 10-19, 2 -> 20-29...
     val terminacionesPorDecena = remember(allTerminaciones) {
         allTerminaciones
-            .groupBy { it.codigo.toString().toInt() / 10 }
+            .groupBy { it.numero / 10 }
             .toSortedMap()
     }
 
@@ -79,7 +58,11 @@ fun StudyScreenLazyGrid(
             val inicio = decena * 10
             val fin = inicio + 9
 
-            stickyHeader(key = "header_$decena") {
+            // LazyVerticalGrid no tiene stickyHeader: cabecera a todo el ancho
+            item(
+                key = "header_$decena",
+                span = { GridItemSpan(maxLineSpan) }
+            ) {
                 Surface(
                     color = MaterialTheme.colorScheme.background,
                     modifier = Modifier.fillMaxWidth()
@@ -95,7 +78,7 @@ fun StudyScreenLazyGrid(
 
             items(
                 items = terminaciones,
-                key = { it.codigo.toString() }
+                key = { it.codigo }
             ) { singleTerminacion ->
                 TerminacionCard(
                     codigo = singleTerminacion.codigo,
@@ -106,51 +89,6 @@ fun StudyScreenLazyGrid(
         }
     }
 }
-
-
-@Composable
-fun StudyScreenLazyColumnFull(
-    modifier: Modifier = Modifier
-) {
-    val repository = NumerosInMemoryRepository
-    val allTerminaciones = repository.TERMINACIONES
-
-    LazyColumn(
-        modifier = modifier
-    ){
-        items(allTerminaciones) { singleTerminacion ->
-            TerminacionCard(
-                codigo = singleTerminacion.codigo,
-                nombre = singleTerminacion.nombre,
-                cardImage = singleTerminacion.imagen
-            )
-
-        }
-    }
-}
-
-
-
-@Preview(showBackground = true)
-@Composable
-private fun StudyScreenLazySingleItemPreview() {
-    CuponazoTrainerTheme() {
-        StudyScreenLazySingleItem(
-
-        )
-    }
-}
-
-
-@Preview(showBackground = true)
-@Composable
-private fun StudyScreenLazyColumnFullPreview() {
-    CuponazoTrainerTheme() {
-        StudyScreenLazyColumnFull(
-        )
-    }
-}
-
 
 @Preview(showBackground = true)
 @Composable
