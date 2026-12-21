@@ -17,8 +17,9 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        val container = (application as CuponazoTrainerApplication).container
         setContent {
-            CuponazoTrainerApp()
+            CuponazoTrainerApp(container)
         }
     }
 }

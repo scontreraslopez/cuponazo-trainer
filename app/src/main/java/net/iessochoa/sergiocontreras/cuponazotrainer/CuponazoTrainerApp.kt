@@ -16,10 +16,7 @@ import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDe
 import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
-import net.iessochoa.sergiocontreras.cuponazotrainer.data.NumerosInMemoryRepository
-import net.iessochoa.sergiocontreras.cuponazotrainer.data.NumerosRepository
-import net.iessochoa.sergiocontreras.cuponazotrainer.data.PartidasDummyRepository
-import net.iessochoa.sergiocontreras.cuponazotrainer.data.PartidasRepository
+import net.iessochoa.sergiocontreras.cuponazotrainer.data.AppContainer
 import net.iessochoa.sergiocontreras.cuponazotrainer.navigation.Home
 import net.iessochoa.sergiocontreras.cuponazotrainer.navigation.Play
 import net.iessochoa.sergiocontreras.cuponazotrainer.navigation.Stats
@@ -41,12 +38,11 @@ import net.iessochoa.sergiocontreras.cuponazotrainer.ui.theme.CuponazoTrainerThe
  * Creado en Settings -> Editor -> File and Code Templates
  */
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun CuponazoTrainerApp() {
-    // Raíz de composición: aquí se eligen las implementaciones concretas.
-    val numerosRepository: NumerosRepository = NumerosInMemoryRepository
-    val partidasRepository: PartidasRepository = PartidasDummyRepository
+fun CuponazoTrainerApp(container: AppContainer) {
+    // Las implementaciones concretas se eligen en AppContainer, no aquí.
+    val numerosRepository = container.numerosRepository
+    val partidasRepository = container.partidasRepository
     val allTerminaciones = numerosRepository.TERMINACIONES
     CuponazoTrainerTheme {
         val backStack = rememberNavBackStack(Home)
@@ -73,6 +69,7 @@ fun CuponazoTrainerApp() {
                 onBack = { backStack.removeLastOrNull() },
                 modifier = Modifier.padding(innerPadding),
                 // El ViewModel de cada pantalla se destruye al sacarla de la pila.
+                // Esta linea merece prestarle atención, porque resuelve problemas de escala.
                 entryDecorators = listOf(
                     rememberSaveableStateHolderNavEntryDecorator(),
                     rememberViewModelStoreNavEntryDecorator()
